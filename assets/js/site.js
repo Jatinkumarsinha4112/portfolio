@@ -50,6 +50,11 @@ const projects = [
 ];
 
 const certificates = [
+  { name: 'Apply AI at Work — Pathway Completion Certificate', issuer: 'OpenAI Academy', date: 'Dec 15, 2026', sort: '2026-12-15', file: 'openai-academy-apply-ai-at-work', badges: [
+    { name: 'AI Foundations', file: 'openai-academy-ai-foundations-badge.png' },
+    { name: 'Applied AI Foundations', file: 'openai-academy-applied-ai-foundations-badge.png' },
+    { name: 'Agents and Workflows', file: 'openai-academy-agents-and-workflows-badge.png' },
+  ] },
   { name: 'Introduction to Industry 4.0 and Industrial Internet of Things', issuer: 'NPTEL · IIT Kharagpur', date: 'Jul-Oct 2026', sort: '2026-10-31', file: 'nptel-industry-4-0-iiot' },
   { name: 'Oracle Cloud Infrastructure Certified AI Foundations Associate', issuer: 'Oracle', date: 'Aug 6, 2026', sort: '2026-08-06', file: 'oracle-ai-foundations' },
   { name: 'Oracle AI Database Certified Foundations Associate', issuer: 'Oracle', date: 'Aug 6, 2026', sort: '2026-08-06', file: 'oracle-database-foundations' },
@@ -458,23 +463,48 @@ certificates.forEach((certificate, index) => {
   card.href = `assets/certificates/${certificate.file}.${extension}`;
   card.target = '_blank';
   card.rel = 'noopener';
-  card.setAttribute('aria-label', `Open certificate: ${certificate.name}`);
+  const badgeNames = (certificate.badges || []).map((badge) => badge.name);
+  card.setAttribute('aria-label', 'Open certificate: ' + certificate.name + (badgeNames.length ? '. Course badges: ' + badgeNames.join(', ') : ''));
   card.hidden = index >= 4;
   const preview = document.createElement('span');
   preview.className = 'cert-preview';
-  const image = document.createElement('img');
-  image.src = certificatePreviewData[certificate.file];
-  image.alt = '';
-  image.loading = 'eager';
-  image.decoding = 'async';
-  image.onerror = () => {
-    preview.classList.add('preview-fallback');
-    image.remove();
-    const stamp = document.createElement('span');
-    stamp.textContent = 'Certificate preview';
-    preview.append(stamp);
-  };
-  preview.append(image);
+  if (certificate.badges && certificate.badges.length) {
+    preview.classList.add('cert-preview-pathway');
+    const kicker = document.createElement('span');
+    kicker.className = 'pathway-kicker';
+    kicker.innerHTML = '<span>OpenAI Academy</span><span>3 course badges</span>';
+    const badgeList = document.createElement('span');
+    badgeList.className = 'pathway-badges';
+    certificate.badges.forEach((badge) => {
+      const item = document.createElement('span');
+      item.className = 'pathway-badge';
+      const badgeImage = document.createElement('img');
+      badgeImage.src = 'assets/certificate-previews/' + badge.file;
+      badgeImage.alt = '';
+      badgeImage.loading = 'eager';
+      badgeImage.decoding = 'async';
+      const label = document.createElement('span');
+      label.className = 'pathway-badge-label';
+      label.textContent = badge.name;
+      item.append(badgeImage, label);
+      badgeList.append(item);
+    });
+    preview.append(kicker, badgeList);
+  } else {
+    const image = document.createElement('img');
+    image.src = certificatePreviewData[certificate.file];
+    image.alt = '';
+    image.loading = 'eager';
+    image.decoding = 'async';
+    image.onerror = () => {
+      preview.classList.add('preview-fallback');
+      image.remove();
+      const stamp = document.createElement('span');
+      stamp.textContent = 'Certificate preview';
+      preview.append(stamp);
+    };
+    preview.append(image);
+  }
   const title = document.createElement('h3');
   title.textContent = certificate.name;
   const meta = document.createElement('p');

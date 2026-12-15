@@ -365,6 +365,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--coral); outline
 .cert-card:hover { border-color: var(--gold); transform: translateY(-2px); }
 .cert-preview { display: grid; place-items: center; aspect-ratio: 1.55; overflow: hidden; border: 1px solid var(--line); background: #f5f1e9; }
 .cert-preview img { width: 100%; height: 100%; object-fit: contain; }
+.cert-preview-pathway { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 9px; background: linear-gradient(135deg, #f5f1e9 0%, #eee8f4 100%); }
+.pathway-kicker { display: flex; justify-content: space-between; gap: 6px; color: #514650; font-family: var(--mono); font-size: 7px; letter-spacing: .09em; line-height: 1.2; text-transform: uppercase; }
+.pathway-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 5px; }
+.pathway-badge { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+.pathway-badge img { width: clamp(36px, 4.5vw, 56px); height: clamp(36px, 4.5vw, 56px); object-fit: contain; }
+.pathway-badge-label { color: #342a39; font-family: var(--mono); font-size: 7px; line-height: 1.2; overflow-wrap: anywhere; }
 .cert-preview.preview-fallback { color: #514650; font-family: var(--mono); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
 .cert-card h3 { margin: 9px 2px 3px; color: var(--ink-strong); font-family: var(--serif); font-size: 13px; font-weight: 400; line-height: 1.2; }
 .cert-card p { margin: 0 2px 3px; color: var(--faint); font-family: var(--mono); font-size: 7px; letter-spacing: .08em; text-transform: uppercase; }
@@ -691,7 +697,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--coral); outline
 
       <section class="learning-section section-pad" id="certificates">
         <div class="section-kicker"><span>04 / LEARNING ARCHIVE</span><span>COURSES &amp; CERTIFICATES</span></div>
-        <div class="learning-heading"><div><h2>Learning <em>archive</em></h2><p>23 certificates, ordered newest first by the date printed on each record.</p></div><button class="text-button" id="cert-toggle" type="button" aria-expanded="false">View all certificates <span aria-hidden="true">→</span></button></div>
+        <div class="learning-heading"><div><h2>Learning <em>archive</em></h2><p>24 certificates, ordered newest first by the date printed on each record.</p></div><button class="text-button" id="cert-toggle" type="button" aria-expanded="false">View all certificates <span aria-hidden="true">→</span></button></div>
         <div class="cert-grid" id="cert-grid"></div>
       </section>
 
@@ -764,6 +770,11 @@ const projects = [
 ];
 
 const certificates = [
+  { name: 'Apply AI at Work — Pathway Completion Certificate', issuer: 'OpenAI Academy', date: 'Dec 15, 2026', sort: '2026-12-15', file: 'openai-academy-apply-ai-at-work', badges: [
+    { name: 'AI Foundations', file: 'openai-academy-ai-foundations-badge.png' },
+    { name: 'Applied AI Foundations', file: 'openai-academy-applied-ai-foundations-badge.png' },
+    { name: 'Agents and Workflows', file: 'openai-academy-agents-and-workflows-badge.png' },
+  ] },
   { name: 'Introduction to Industry 4.0 and Industrial Internet of Things', issuer: 'NPTEL · IIT Kharagpur', date: 'Jul-Oct 2026', sort: '2026-10-31', file: 'nptel-industry-4-0-iiot' },
   { name: 'Oracle Cloud Infrastructure Certified AI Foundations Associate', issuer: 'Oracle', date: 'Aug 6, 2026', sort: '2026-08-06', file: 'oracle-ai-foundations' },
   { name: 'Oracle AI Database Certified Foundations Associate', issuer: 'Oracle', date: 'Aug 6, 2026', sort: '2026-08-06', file: 'oracle-database-foundations' },
@@ -1172,23 +1183,48 @@ certificates.forEach((certificate, index) => {
   card.href = `assets/certificates/${certificate.file}.${extension}`;
   card.target = '_blank';
   card.rel = 'noopener';
-  card.setAttribute('aria-label', `Open certificate: ${certificate.name}`);
+  const badgeNames = (certificate.badges || []).map((badge) => badge.name);
+  card.setAttribute('aria-label', 'Open certificate: ' + certificate.name + (badgeNames.length ? '. Course badges: ' + badgeNames.join(', ') : ''));
   card.hidden = index >= 4;
   const preview = document.createElement('span');
   preview.className = 'cert-preview';
-  const image = document.createElement('img');
-  image.src = certificatePreviewData[certificate.file];
-  image.alt = '';
-  image.loading = 'eager';
-  image.decoding = 'async';
-  image.onerror = () => {
-    preview.classList.add('preview-fallback');
-    image.remove();
-    const stamp = document.createElement('span');
-    stamp.textContent = 'Certificate preview';
-    preview.append(stamp);
-  };
-  preview.append(image);
+  if (certificate.badges && certificate.badges.length) {
+    preview.classList.add('cert-preview-pathway');
+    const kicker = document.createElement('span');
+    kicker.className = 'pathway-kicker';
+    kicker.innerHTML = '<span>OpenAI Academy</span><span>3 course badges</span>';
+    const badgeList = document.createElement('span');
+    badgeList.className = 'pathway-badges';
+    certificate.badges.forEach((badge) => {
+      const item = document.createElement('span');
+      item.className = 'pathway-badge';
+      const badgeImage = document.createElement('img');
+      badgeImage.src = 'assets/certificate-previews/' + badge.file;
+      badgeImage.alt = '';
+      badgeImage.loading = 'eager';
+      badgeImage.decoding = 'async';
+      const label = document.createElement('span');
+      label.className = 'pathway-badge-label';
+      label.textContent = badge.name;
+      item.append(badgeImage, label);
+      badgeList.append(item);
+    });
+    preview.append(kicker, badgeList);
+  } else {
+    const image = document.createElement('img');
+    image.src = certificatePreviewData[certificate.file];
+    image.alt = '';
+    image.loading = 'eager';
+    image.decoding = 'async';
+    image.onerror = () => {
+      preview.classList.add('preview-fallback');
+      image.remove();
+      const stamp = document.createElement('span');
+      stamp.textContent = 'Certificate preview';
+      preview.append(stamp);
+    };
+    preview.append(image);
+  }
   const title = document.createElement('h3');
   title.textContent = certificate.name;
   const meta = document.createElement('p');
