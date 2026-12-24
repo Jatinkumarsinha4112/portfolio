@@ -50,6 +50,7 @@ const projects = [
 ];
 
 const certificates = [
+  { name: 'Software Engineering Job Simulation', issuer: 'Commonwealth Bank · Forage', date: 'Dec 24, 2026', sort: '2026-12-24', file: 'commonwealth-bank-software-engineering', preview: 'assets/certificate-previews/commonwealth-bank-software-engineering.jpg' },
   { name: 'Apply AI at Work — Pathway Completion Certificate', issuer: 'OpenAI Academy', date: 'Dec 15, 2026', sort: '2026-12-15', file: 'openai-academy-apply-ai-at-work', badges: [
     { name: 'AI Foundations', file: 'openai-academy-ai-foundations-badge.png' },
     { name: 'Applied AI Foundations', file: 'openai-academy-applied-ai-foundations-badge.png' },
@@ -492,7 +493,7 @@ certificates.forEach((certificate, index) => {
     preview.append(kicker, badgeList);
   } else {
     const image = document.createElement('img');
-    image.src = certificatePreviewData[certificate.file];
+    image.src = certificate.preview || certificatePreviewData[certificate.file];
     image.alt = '';
     image.loading = 'eager';
     image.decoding = 'async';
