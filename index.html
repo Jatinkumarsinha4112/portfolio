@@ -675,7 +675,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--coral); outline
         <div class="section-kicker"><span>02 / BUILD JOURNAL</span><span>NOTES FROM THE WORK</span></div>
         <div class="section-title-row"><h2>How the systems <em>fit together</em></h2><p>A short build log, organized by project date.</p></div>
         <div class="journal-grid">
-          <article class="journal-entry"><time datetime="2026-10">OCT 2026 / SYSTEMS</time><h3>Mini Redis in Java</h3><p>RESP2 over TCP, concurrent clients, snapshot recovery, and replica offsets for replicated writes.</p><a href="#projects" data-open-project="mini-redis">Open case file ↗</a></article>
+          <article class="journal-entry"><time datetime="2026-10">OCT 2026 / SYSTEMS</time><h3>Mini Redis in Java</h3><p>Tested replica recovery and 800 concurrent increments. Measured 17,409 reads/s with one local client.</p><a href="#projects" data-open-project="mini-redis">Open case file ↗</a></article>
           <article class="journal-entry"><time datetime="2026-06">JUN 2026 / DATA</time><h3>F1 Intelligence Hub</h3><p>Season-specific standings and schedules, driver comparisons, asynchronous requests, and expiring response cache.</p><a href="#projects" data-open-project="f1-hub">Open case file ↗</a></article>
           <article class="journal-entry"><time datetime="2026-05">MAY 2026 / BACKEND</time><h3>BallKnowledge</h3><p>Layered Spring Boot services, DTO response shaping, centralized errors, and Caffeine caching.</p><a href="#projects" data-open-project="ballknowledge">Open case file ↗</a></article>
           <article class="journal-entry"><time datetime="2026-03">MAR 2026 / ALERTING</time><h3>Real-Time AQI Alert System</h3><p>OpenWeather readings flow through threshold checks into email alerts with JavaMail.</p><a href="#projects" data-open-project="aqi-alert">Open case file ↗</a></article>
@@ -721,15 +721,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--coral); outline
 const projects = [
   {
     id: 'mini-redis', title: 'Mini Redis in Java', date: 'October 2026', category: 'Systems',
-    short: 'A Redis-like TCP server with commands, persistence, and replication.',
-    description: 'A Redis-like TCP server in Java that parses RESP2 and supports string, list, counter, and key-expiration commands. It persists snapshots with restart recovery and replicates writes with acknowledgement offsets.',
-    tags: ['Java 21', 'TCP Sockets', 'RESP2', 'Snapshots', 'Replication', 'Virtual Threads'],
-    note: 'Redis case file — architecture, protocol, persistence.', caption: 'CLIENT → COMMAND ROUTER → STORE',
-    points: ['Parses Redis-style commands over RESP2.', 'Handles concurrent requests from multiple clients.', 'Persists snapshots for recovery after restart.', 'Replicates writes with acknowledgement offsets.'],
-    decision: { challenge: 'Multiple clients need to issue Redis-style commands against shared in-memory data.', choice: 'Parse RESP2 over TCP, route commands through the Java server, and handle requests concurrently.', impact: 'The store supports string, list, counter, and expiry commands, with snapshots and replica offsets.' },
-    diagramNotes: ['Clients send RESP2 commands over TCP.', 'The Java server parses requests and routes supported commands.', 'Snapshots support restart recovery; replica offsets track writes.'],
-    links: [['GitHub repository', 'https://github.com/Jatinkumarsinha4112/Mini-Redis-Java']],
-    diagram: [['Clients', 'TCP', 'RESP2'], ['Java server', 'Command router', 'Key-value store'], ['RDB snapshot', 'Recovery', 'Replica offsets']],
+    short: 'Java 21 key-value server with expiry, snapshots and replication.',
+    description: 'I built a Java server that shares data between apps over TCP. In a football demo, four page views needed only two calls to a simulated score feed. One fan saw an old score before the three-second cache expired.',
+    tags: ['Java 21', 'TCP Sockets', 'RESP2', 'JUnit 5', 'Replication', 'Virtual Threads'],
+    note: 'Eight clients, 800 increments, no missing counts.', caption: 'CLIENT → COMMAND ROUTER → STORE',
+    points: ['Verified 800 unique increments across eight clients.', 'Tested restart recovery and replica catch-up after an outage.', 'Measured 17,409 reads/s with one local client on a MacBook Air.', '95% of 10,000 reads finished within 0.077 ms.'],
+    decision: { challenge: 'What happens when one score changes in a store with 1,000 keys?', choice: 'I saved a full snapshot after each update to simplify recovery.', impact: 'Changing three bytes rewrote 28 KB. Median write time rose from 0.620 ms at 10 keys to 1.935 ms at 1,000.' },
+    diagramNotes: ['Clients send RESP2 commands over TCP.', 'Virtual threads handle connections. A lock protects each counter update.', 'Snapshots restore saved data. A replica tracks the writes it receives.'],
+    links: [['GitHub repository', 'https://github.com/Jatinkumarsinha4112/Mini-Redis-Java'], ['Tests & benchmarks', 'https://github.com/Jatinkumarsinha4112/Mini-Redis-Java/blob/main/RESULTS.md']],
+    diagram: [['Clients', 'TCP', 'RESP2'], ['Java server', 'Command router', 'Key-value store'], ['Snapshot', 'Recovery', 'Replica offsets']],
   },
   {
     id: 'f1-hub', title: 'F1 Intelligence Hub', date: 'June 2026', category: 'Data',
